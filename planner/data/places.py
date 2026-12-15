@@ -1,0 +1,241 @@
+"""Curated dataset of real places, with hand-estimated attributes.
+
+Places are real; prices, crowd levels and hours are approximate (as of 2025) and
+meant for planning, not booking. Live OpenStreetMap results are merged on top of
+this at runtime (see realdata.py).
+
+Activity fields
+    tags          canonical interests this place serves
+    cost          approx. cost per person in INR
+    duration      typical minutes spent
+    crowd         low | medium | high   (Saturday, daytime)
+    energy        low | medium | high   (physical / social effort)
+    indoor        True if weather-proof
+    hours         "HH:MM-HH:MM" (local time)
+
+Food fields
+    veg           "pure_veg" | "veg_friendly" | "limited_veg"
+    vegan         True if decent vegan options exist
+    cost          approx. cost for one in INR
+"""
+
+ACTIVITIES = {
+    "bangalore": [
+        dict(id="blr-cubbon", name="Cubbon Park", area="Central / MG Road", lat=12.9763, lon=77.5929,
+             tags=["walks", "nature"], cost=0, duration=60, crowd="medium", energy="low", indoor=False,
+             hours="06:00-18:00",
+             desc="300-acre green lung in the city centre; shaded paths, bamboo grove, the old library."),
+        dict(id="blr-sankey", name="Sankey Tank walk", area="Malleshwaram", lat=13.0094, lon=77.5737,
+             tags=["walks", "nature"], cost=0, duration=45, crowd="low", energy="low", indoor=False,
+             hours="05:00-20:00",
+             desc="Easy 2 km loop around a lake, popular with locals, rarely packed in the afternoon."),
+        dict(id="blr-lalbagh", name="Lalbagh Botanical Garden", area="Lalbagh / Basavanagudi", lat=12.9507, lon=77.5848,
+             tags=["walks", "nature"], cost=30, duration=75, crowd="medium", energy="medium", indoor=False,
+             hours="06:00-19:00",
+             desc="Historic botanical garden with the Glass House, lake and old trees. Large, so walking adds up."),
+        dict(id="blr-ime", name="Indian Music Experience Museum", area="JP Nagar", lat=12.9077, lon=77.5862,
+             tags=["music", "museums", "culture"], cost=300, duration=90, crowd="low", energy="low", indoor=True,
+             hours="10:00-18:00",
+             desc="Interactive music museum: soundproof listening booths, instruments you can play, a sound garden."),
+        dict(id="blr-map", name="Museum of Art & Photography (MAP)", area="Kasturba Road", lat=12.9745, lon=77.5970,
+             tags=["art", "museums", "culture"], cost=150, duration=75, crowd="low", energy="low", indoor=True,
+             hours="10:00-18:30",
+             desc="Modern museum with rotating art and photography shows, a good café and air-conditioning."),
+        dict(id="blr-ngma", name="National Gallery of Modern Art", area="Palace Road", lat=12.9886, lon=77.5867,
+             tags=["art", "museums"], cost=20, duration=60, crowd="low", energy="low", indoor=True,
+             hours="10:00-17:00",
+             desc="Indian modern art inside a colonial mansion with a quiet garden. Very calm on most days."),
+        dict(id="blr-blossom", name="Blossom Book House", area="Church Street", lat=12.9753, lon=77.6047,
+             tags=["books", "shopping"], cost=0, duration=45, crowd="medium", energy="low", indoor=True,
+             hours="10:30-21:00",
+             desc="Floor-to-ceiling secondhand bookstore; browsing is free, finds start around ₹150."),
+        dict(id="blr-ulsoor", name="Ulsoor Lake promenade", area="Halasuru", lat=12.9830, lon=77.6200,
+             tags=["walks", "nature"], cost=0, duration=40, crowd="low", energy="low", indoor=False,
+             hours="06:00-19:00",
+             desc="Lakeside walkway near MG Road with paddle boats; quiet in late afternoon."),
+        dict(id="blr-rangashankara", name="Ranga Shankara (theatre)", area="JP Nagar", lat=12.9101, lon=77.5840,
+             tags=["theatre", "culture", "music"], cost=300, duration=120, crowd="medium", energy="low", indoor=True,
+             hours="19:30-21:30",
+             desc="Bangalore's best-loved small theatre; weekend plays at 7:30 pm, tickets ₹200–500."),
+        dict(id="blr-windmills", name="Windmills Craftworks (live jazz)", area="Whitefield", lat=12.9787, lon=77.7244,
+             tags=["music", "nightlife", "food"], cost=1200, duration=120, crowd="medium", energy="medium", indoor=True,
+             hours="12:00-23:30",
+             desc="Brewery with a library-style room and live jazz on weekend evenings. Far from the centre."),
+        dict(id="blr-turahalli", name="Turahalli Forest trail", area="Kanakapura Road", lat=12.8890, lon=77.5300,
+             tags=["walks", "nature", "adventure"], cost=0, duration=90, crowd="low", energy="high", indoor=False,
+             hours="06:00-18:00",
+             desc="Rocky scrub-forest trails at the city edge; great sunsets but uneven ground."),
+        dict(id="blr-church-st", name="Church Street stroll", area="Church Street", lat=12.9750, lon=77.6055,
+             tags=["walks", "food", "books", "nightlife"], cost=0, duration=45, crowd="high", energy="low", indoor=False,
+             hours="10:00-23:00",
+             desc="Cobbled street of cafés, bookshops and pubs. Lively, busy on Saturday evenings."),
+    ],
+    "mumbai": [
+        dict(id="bom-marine", name="Marine Drive sunset walk", area="Churchgate", lat=18.9430, lon=72.8235,
+             tags=["walks"], cost=0, duration=45, crowd="high", energy="low", indoor=False, hours="00:00-23:59",
+             desc="The 3.6 km seafront promenade; magical at sunset but crowded on weekends."),
+        dict(id="bom-kalaghoda", name="Kala Ghoda art precinct", area="Fort", lat=18.9284, lon=72.8320,
+             tags=["art", "walks", "culture"], cost=0, duration=60, crowd="medium", energy="low", indoor=False,
+             hours="10:00-20:00", desc="Galleries, heritage buildings and small cafés within a few lanes."),
+        dict(id="bom-bdl", name="Dr. Bhau Daji Lad Museum", area="Byculla", lat=18.9790, lon=72.8347,
+             tags=["museums", "history", "art"], cost=20, duration=60, crowd="low", energy="low", indoor=True,
+             hours="10:00-18:00", desc="Mumbai's oldest museum, beautifully restored, inside Jijamata Udyaan."),
+        dict(id="bom-prithvi", name="Prithvi Theatre", area="Juhu", lat=19.1061, lon=72.8273,
+             tags=["theatre", "culture"], cost=400, duration=120, crowd="medium", energy="low", indoor=True,
+             hours="18:00-22:00", desc="Intimate theatre with evening plays; the café outside is an institution."),
+        dict(id="bom-ncpa", name="NCPA (concerts & performances)", area="Nariman Point", lat=18.9255, lon=72.8203,
+             tags=["music", "theatre", "culture"], cost=600, duration=120, crowd="medium", energy="low", indoor=True,
+             hours="18:30-21:30", desc="Home of the Symphony Orchestra of India; weekend concerts and plays."),
+        dict(id="bom-bandstand", name="Bandra Bandstand promenade", area="Bandra West", lat=19.0459, lon=72.8197,
+             tags=["walks"], cost=0, duration=40, crowd="medium", energy="low", indoor=False, hours="06:00-22:00",
+             desc="Sea-facing walkway past Bandra Fort; quieter than Marine Drive."),
+    ],
+    "delhi": [
+        dict(id="del-lodhi", name="Lodhi Garden", area="Lodhi Road", lat=28.5931, lon=77.2197,
+             tags=["walks", "nature", "history"], cost=0, duration=60, crowd="medium", energy="low", indoor=False,
+             hours="06:00-19:30", desc="Leafy park with 15th-century tombs; shady loops and lots of benches."),
+        dict(id="del-sunder", name="Sunder Nursery", area="Nizamuddin", lat=28.5933, lon=77.2440,
+             tags=["walks", "nature", "history"], cost=50, duration=75, crowd="low", energy="low", indoor=False,
+             hours="07:00-18:00", desc="Restored Mughal garden with lily ponds and monuments; calmer than Lodhi."),
+        dict(id="del-knma", name="Kiran Nadar Museum of Art", area="Saket", lat=28.5285, lon=77.2190,
+             tags=["art", "museums"], cost=0, duration=60, crowd="low", energy="low", indoor=True,
+             hours="10:30-18:30", desc="Free private museum of modern and contemporary South Asian art."),
+        dict(id="del-ihc", name="India Habitat Centre (events)", area="Lodhi Road", lat=28.5893, lon=77.2251,
+             tags=["music", "culture", "art"], cost=0, duration=90, crowd="medium", energy="low", indoor=True,
+             hours="10:00-21:00", desc="Free concerts, talks and exhibitions most evenings."),
+        dict(id="del-pianoman", name="The Piano Man Jazz Club", area="Safdarjung Enclave", lat=28.5655, lon=77.1967,
+             tags=["music", "nightlife"], cost=1200, duration=120, crowd="medium", energy="medium", indoor=True,
+             hours="12:00-23:59", desc="Delhi's best-known live jazz room; sets start around 9 pm."),
+        dict(id="del-national-museum", name="National Museum", area="Janpath", lat=28.6118, lon=77.2194,
+             tags=["museums", "history", "art"], cost=20, duration=90, crowd="medium", energy="medium", indoor=True,
+             hours="10:00-18:00", desc="Huge collection spanning 5,000 years; pick two galleries, not all."),
+    ],
+    "hyderabad": [
+        dict(id="hyd-kbr", name="KBR National Park walk", area="Jubilee Hills", lat=17.4239, lon=78.4210,
+             tags=["walks", "nature"], cost=35, duration=60, crowd="medium", energy="medium", indoor=False,
+             hours="05:30-18:00", desc="Forested 6 km walking loop inside the city; peacocks included."),
+        dict(id="hyd-lamakaan", name="Lamakaan", area="Banjara Hills", lat=17.4120, lon=78.4380,
+             tags=["music", "culture", "art", "food"], cost=0, duration=90, crowd="low", energy="low", indoor=False,
+             hours="10:00-22:30", desc="Open cultural space with free gigs, plays and cheap Irani chai."),
+        dict(id="hyd-salarjung", name="Salar Jung Museum", area="Darulshifa", lat=17.3713, lon=78.4804,
+             tags=["museums", "history", "art"], cost=50, duration=90, crowd="high", energy="medium", indoor=True,
+             hours="10:00-17:00", desc="One of India's largest collections; very busy on weekends."),
+        dict(id="hyd-shilparamam", name="Shilparamam crafts village", area="Madhapur", lat=17.4523, lon=78.3797,
+             tags=["shopping", "culture", "walks"], cost=60, duration=75, crowd="medium", energy="low", indoor=False,
+             hours="10:30-20:00", desc="Open-air crafts village with stalls and evening folk performances."),
+    ],
+}
+
+FOOD = {
+    "bangalore": [
+        dict(id="blr-vb", name="Vidyarthi Bhavan", area="Basavanagudi", lat=12.9450, lon=77.5713,
+             cuisine="South Indian tiffin", veg="pure_veg", vegan=False, cost=150, crowd="high",
+             hours="06:30-11:30,14:00-20:00", signature="Crisp masala dosa, filter coffee",
+             desc="1943 institution; expect a queue on weekends."),
+        dict(id="blr-ctr", name="CTR (Shri Sagar)", area="Malleshwaram", lat=12.9985, lon=77.5690,
+             cuisine="South Indian tiffin", veg="pure_veg", vegan=False, cost=120, crowd="high",
+             hours="07:00-12:30,16:00-21:00", signature="Benne masala dosa",
+             desc="Legendary butter dosa; a 20–30 min wait is normal on Saturdays."),
+        dict(id="blr-mtr", name="Mavalli Tiffin Rooms (MTR)", area="Lalbagh Road", lat=12.9552, lon=77.5856,
+             cuisine="South Indian", veg="pure_veg", vegan=False, cost=250, crowd="high",
+             hours="06:30-11:00,12:30-21:00", signature="Rava idli, thali",
+             desc="Heritage restaurant next to Lalbagh; very busy at weekend lunch."),
+        dict(id="blr-brahmins", name="Brahmin's Coffee Bar", area="Shankarapuram", lat=12.9497, lon=77.5664,
+             cuisine="South Indian tiffin", veg="pure_veg", vegan=False, cost=80, crowd="medium",
+             hours="06:00-12:00,15:00-19:00", signature="Idli-vada with their famous chutney",
+             desc="Standing-only, fast, cheap and excellent."),
+        dict(id="blr-airlines", name="Airlines Hotel", area="Lavelle Road", lat=12.9708, lon=77.5960,
+             cuisine="South Indian", veg="pure_veg", vegan=False, cost=200, crowd="medium",
+             hours="07:00-22:00", signature="Masala dosa under a banyan tree",
+             desc="Open-air seating under huge trees, relaxed even when full."),
+        dict(id="blr-greentheory", name="Green Theory", area="Residency Road", lat=12.9705, lon=77.6040,
+             cuisine="Global vegetarian", veg="pure_veg", vegan=True, cost=700, crowd="low",
+             hours="12:00-23:00", signature="Wood-fired pizza, salads in a garden bungalow",
+             desc="Calm, leafy all-vegetarian restaurant; good for a slow meal."),
+        dict(id="blr-carrots", name="Carrots", area="Koramangala", lat=12.9352, lon=77.6245,
+             cuisine="Vegan", veg="pure_veg", vegan=True, cost=500, crowd="low",
+             hours="12:00-22:30", signature="Vegan burgers, jackfruit dishes",
+             desc="Cosy fully vegan café, rarely crowded."),
+        dict(id="blr-matteo", name="Matteo Coffea", area="Church Street", lat=12.9750, lon=77.6050,
+             cuisine="Café", veg="veg_friendly", vegan=False, cost=350, crowd="medium",
+             hours="08:00-23:00", signature="Coffee, sandwiches, desserts",
+             desc="Busy café on Church Street; fine for a quick coffee break."),
+        dict(id="blr-dyu", name="Dyu Art Cafe", area="Koramangala", lat=12.9343, lon=77.6192,
+             cuisine="Café", veg="veg_friendly", vegan=False, cost=450, crowd="low",
+             hours="10:00-22:30", signature="Coffee and quiche in an old Kerala-style house",
+             desc="Quiet courtyard café with art on the walls."),
+        dict(id="blr-toit", name="Toit", area="Indiranagar", lat=12.9792, lon=77.6408,
+             cuisine="Brewpub", veg="veg_friendly", vegan=False, cost=1200, crowd="high",
+             hours="12:00-23:30", signature="Craft beer, wood-fired pizza",
+             desc="Iconic brewpub; long waits on Saturday evenings."),
+        dict(id="blr-meghana", name="Meghana Foods", area="Koramangala", lat=12.9346, lon=77.6165,
+             cuisine="Andhra biryani", veg="limited_veg", vegan=False, cost=450, crowd="high",
+             hours="12:00-23:00", signature="Chicken biryani", desc="Famous biryani; non-veg focused."),
+    ],
+    "mumbai": [
+        dict(id="bom-swati", name="Swati Snacks", area="Tardeo", lat=18.9690, lon=72.8128,
+             cuisine="Gujarati snacks", veg="pure_veg", vegan=False, cost=500, crowd="high",
+             hours="11:00-22:30", signature="Panki, sev puri", desc="Beloved veg snack house; waits at peak hours."),
+        dict(id="bom-soam", name="Soam", area="Babulnath", lat=18.9580, lon=72.8090,
+             cuisine="Gujarati / Rajasthani", veg="pure_veg", vegan=False, cost=600, crowd="medium",
+             hours="08:00-23:00", signature="Thali-style small plates", desc="Bright, calm and reliable."),
+        dict(id="bom-madras", name="Café Madras", area="Matunga", lat=19.0275, lon=72.8556,
+             cuisine="South Indian", veg="pure_veg", vegan=False, cost=250, crowd="high",
+             hours="07:00-15:00,16:00-23:00", signature="Ragi dosa, filter coffee", desc="Since 1940; queues on weekends."),
+        dict(id="bom-thaker", name="Shree Thaker Bhojanalay", area="Kalbadevi", lat=18.9500, lon=72.8285,
+             cuisine="Gujarati thali", veg="pure_veg", vegan=False, cost=650, crowd="medium",
+             hours="11:30-15:30,19:00-22:30", signature="Unlimited thali", desc="Old-school unlimited thali."),
+        dict(id="bom-prithvicafe", name="Prithvi Café", area="Juhu", lat=19.1062, lon=72.8271,
+             cuisine="Café", veg="veg_friendly", vegan=False, cost=400, crowd="medium",
+             hours="10:00-23:00", signature="Irish coffee, cheese chilli toast", desc="Open-air café beside the theatre."),
+    ],
+    "delhi": [
+        dict(id="del-naivedyam", name="Naivedyam", area="Hauz Khas", lat=28.5494, lon=77.2001,
+             cuisine="South Indian", veg="pure_veg", vegan=False, cost=450, crowd="medium",
+             hours="11:00-23:00", signature="Dosa, thali", desc="Temple-style décor, calm service."),
+        dict(id="del-saravana", name="Saravana Bhavan", area="Connaught Place", lat=28.6315, lon=77.2196,
+             cuisine="South Indian", veg="pure_veg", vegan=False, cost=350, crowd="high",
+             hours="08:00-22:30", signature="Mini tiffin, filter coffee", desc="Reliable but always busy."),
+        dict(id="del-lota", name="Café Lota", area="Pragati Maidan (Crafts Museum)", lat=28.6136, lon=77.2420,
+             cuisine="Modern Indian", veg="veg_friendly", vegan=True, cost=800, crowd="medium",
+             hours="08:00-21:30", signature="Palak patta chaat, bhapa doi cheesecake", desc="Courtyard café in the Crafts Museum."),
+        dict(id="del-sagar", name="Sagar Ratna", area="Defence Colony", lat=28.5740, lon=77.2310,
+             cuisine="South Indian", veg="pure_veg", vegan=False, cost=350, crowd="medium",
+             hours="08:00-23:00", signature="Rava masala dosa", desc="The original branch of the chain."),
+    ],
+    "hyderabad": [
+        dict(id="hyd-chutneys", name="Chutneys", area="Banjara Hills", lat=17.4156, lon=78.4347,
+             cuisine="South Indian", veg="pure_veg", vegan=False, cost=350, crowd="medium",
+             hours="07:00-23:00", signature="Steam dosa with five chutneys", desc="Local favourite for tiffin."),
+        dict(id="hyd-tajmahal", name="Hotel Taj Mahal", area="Abids", lat=17.3907, lon=78.4757,
+             cuisine="South Indian", veg="pure_veg", vegan=False, cost=200, crowd="medium",
+             hours="06:30-22:30", signature="Idli, meals", desc="Old-city veg classic since the 1940s."),
+        dict(id="hyd-paradise", name="Paradise Biryani", area="Secunderabad", lat=17.4430, lon=78.4870,
+             cuisine="Hyderabadi biryani", veg="limited_veg", vegan=False, cost=450, crowd="high",
+             hours="11:00-23:00", signature="Chicken biryani", desc="Famous, busy, non-veg first."),
+    ],
+}
+
+CITY_CENTERS = {  # used for weather + live map lookups without a geocoding round-trip
+    "bangalore": {"name": "Bengaluru", "country": "India", "lat": 12.9716, "lon": 77.5946},
+    "mumbai": {"name": "Mumbai", "country": "India", "lat": 19.0200, "lon": 72.8400},
+    "delhi": {"name": "New Delhi", "country": "India", "lat": 28.6139, "lon": 77.2090},
+    "hyderabad": {"name": "Hyderabad", "country": "India", "lat": 17.4100, "lon": 78.4600},
+}
+
+# other cities we recognise in free text (planned from live OpenStreetMap data)
+KNOWN_CITIES = ["pune", "chennai", "kolkata", "mysuru", "mysore", "goa", "panaji", "jaipur", "ahmedabad", "kochi",
+                "chandigarh", "gurugram", "gurgaon", "noida", "lucknow", "indore", "bhopal", "udaipur", "coimbatore",
+                "visakhapatnam", "surat", "nagpur", "thiruvananthapuram", "pondicherry", "puducherry", "shimla",
+                "rishikesh", "amritsar", "varanasi", "london", "new york", "singapore", "dubai", "berlin", "paris"]
+
+CITY_ALIASES = {
+    "bangalore": "bangalore", "bengaluru": "bangalore", "blr": "bangalore",
+    "mumbai": "mumbai", "bombay": "mumbai",
+    "delhi": "delhi", "new delhi": "delhi",
+    "hyderabad": "hyderabad",
+}
+
+
+def canonical_city(city: str) -> str | None:
+    return CITY_ALIASES.get((city or "").strip().lower())

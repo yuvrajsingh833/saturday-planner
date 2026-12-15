@@ -1,0 +1,5 @@
+Django==6.1.4
+gunicorn==27.0.1
+anthropic==2.21.0
+google-genai==3.9.0
+httpx==0.29.0

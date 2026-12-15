@@ -1,0 +1,26 @@
+# One-click deploy on Render: New > Blueprint > pick this repo.
+# Render asks for the secret values on first deploy: paste GEMINI_API_KEY (leave the others empty).
+# Without any LLM key the app still works, in rule-based mode.
+services:
+  - type: web
+    name: saturday-planner
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn config.wsgi -c gunicorn.conf.py
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: GEMINI_API_KEY          # set this OR ANTHROPIC_API_KEY (AI agent); neither -> rule-based mode
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: GOOGLE_PLACES_API_KEY   # optional: richer live data (ratings, hours, prices)
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: PLANNER_MODEL
+        value: claude-opus-5-5
